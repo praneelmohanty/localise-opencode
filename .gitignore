@@ -33,6 +33,5 @@ htmlcov/
 coverage.xml
 
 # opencode-local-llm
-.opencode/node_modules/
-.opencode/package-lock.json
-.opencode/bun.lock
+.opencode/
+.opencode/**
