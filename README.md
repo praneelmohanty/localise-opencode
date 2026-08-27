@@ -2,53 +2,97 @@
 
 Auto-detect and configure local LLMs for [opencode](https://opencode.ai).
 
-## Features
-
-- Auto-detect running LM Studio servers
-- List available models from local LLM servers
-- Add models to opencode config with a single command
-- Interactive mode for easy model selection
-
 ## Installation
 
 ```bash
 pip install opencode-local-llm
 ```
 
-## Usage
+Or install from source:
 
 ```bash
-# Detect running LM Studio servers
+git clone https://github.com/praneel/opencode-local-llm.git
+cd opencode-local-llm
+pip install -e .
+```
+
+## Prerequisites
+
+- [LM Studio](https://lmstudio.ai/) running with a model loaded
+- [opencode](https://opencode.ai) installed
+
+## Usage
+
+### Detect running servers
+
+```bash
 opencode-local-llm detect
+```
 
-# List available models
+### List available models
+
+```bash
 opencode-local-llm list
+```
 
-# Add a model (interactive)
-opencode-local-llm add -i
+### Add a model to opencode
 
-# Add a specific model
-opencode-local-llm add llama-3.2-3b
+```bash
+# Interactive mode - shows available models
+opencode-local-llm add
 
-# Show current configuration
+# Add specific model
+opencode-local-llm add llama-3.1-8b-instruct
+```
+
+### Check configuration
+
+```bash
 opencode-local-llm status
 ```
 
-## Supported Providers
+### Remove a model
 
-- **LM Studio** - Uses OpenAI-compatible API (default port: 1234)
+```bash
+# Interactive mode
+opencode-local-llm remove -i
+
+# Remove specific model
+opencode-local-llm remove llama-3.1-8b-instruct
+```
+
+## Configuration
+
+The tool modifies `~/.config/opencode/opencode.jsonc` to add your local LLM provider.
+
+Example configuration added:
+
+```jsonc
+{
+  "provider": {
+    "lmstudio": {
+      "name": "LM Studio",
+      "base_url": "http://localhost:1234/v1",
+      "api_key": "lm-studio",
+      "models": {
+        "llama-3.1-8b-instruct": {}
+      }
+    }
+  }
+}
+```
 
 ## Development
 
 ```bash
-# Install in development mode
+# Install dev dependencies
 pip install -e ".[dev]"
-
-# Run tests
-pytest
 
 # Run linter
 ruff check src/
+
+# Run tests
+opencode-local-llm test
 ```
 
 ## License
