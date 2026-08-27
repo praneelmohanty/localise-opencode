@@ -6,7 +6,7 @@ import typer
 from rich.console import Console
 from rich.table import Table
 
-from local_llm import __version__
+__version__ = "1.0.0"
 from local_llm.config import (
     add_model_to_provider,
     add_provider,
