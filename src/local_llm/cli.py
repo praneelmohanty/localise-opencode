@@ -1,7 +1,9 @@
 from pathlib import Path
+
 import typer
 from rich.console import Console
 from rich.table import Table
+
 from local_llm.config import (
     add_model_to_provider,
     add_provider,
@@ -11,84 +13,107 @@ from local_llm.config import (
     read_config,
     remove_model_from_provider,
     remove_provider,
-    write_config
+    write_config,
 )
-from local_llm.detector import scan_ports
-from local_llm.providers import LMStudioProvider
+from local_llm.detector import scan_provider
+from local_llm.providers import PROVIDERS, get_provider
 
 __version__ = "1.0.0"
 
 app = typer.Typer(
     name="opencode-local-llm",
     help="Auto-detect and configure local LLMs for opencode.",
-    no_args_is_help=True
+    no_args_is_help=True,
 )
 console = Console()
+
+PROVIDER_NAMES = list(PROVIDERS.keys())
+
 
 @app.command()
 def version():
     """Show the version."""
     console.print(f"opencode-local-llm v{__version__}")
+
+
 @app.command(name="v")
 def version_alias():
     """Show the version (alias)."""
     version()
 
-@app.command()
-def detect(host: str = typer.Option("localhost", help="Host to scan"), 
-           timeout: float = typer.Option(2.0, help="Timeout in seconds")):
-    """Detect running LM Studio servers."""
-    console.print(f"[bold blue]Scanning for LM Studio on {host}...[/]")
-    servers = scan_ports(host=host, timeout=timeout)
 
-    if not servers:
-        console.print("\n[yellow]No LM Studio servers found.[/]")
-        console.print("[dim]Make sure LM Studio is running with a model loaded.[/]")
+@app.command()
+def detect(
+    host: str = typer.Option("localhost", help="Host to scan"),
+    provider: str = typer.Option("lmstudio", help="Provider to detect"),
+    timeout: float = typer.Option(2.0, help="Timeout in seconds"),
+):
+    """Detect running LLM servers."""
+    console.print(f"[bold blue]Scanning for {provider} on {host}...[/]")
+
+    server = scan_provider(host, provider, timeout)
+
+    if not server:
+        console.print(f"\n[yellow]No {provider} server found.[/]")
+        console.print("[dim]Make sure it is running with a model loaded.[/]")
         raise typer.Exit(1)
-    
-    for server in servers:
-        console.print(f"\n[green]✓ Found LM Studio at {server.base_url}[/]")
-        console.print(f"  Models: {len(server.models)} available")
+
+    console.print(f"\n[green]✓ Found {provider} at {server.base_url}[/]")
+    console.print(f"  Models: {len(server.models)} available")
+
 
 @app.command(name="list")
-def list_models(host: str = typer.Option("localhost", help="Host to scan")):
+def list_models(
+    host: str = typer.Option("localhost", help="Host to scan"),
+    provider: str = typer.Option("lmstudio", help="Provider to list models from"),
+):
     """List available models from detected servers."""
     console.print(f"[bold blue]Scanning for models on {host}...[/]")
-    servers = scan_ports(host=host)
 
-    if not servers:
-        console.print("\n[yellow]No LM Studio servers found.[/]")
+    server = scan_provider(host, provider)
+
+    if not server:
+        console.print(f"\n[yellow]No {provider} server found.[/]")
         raise typer.Exit(1)
 
     table = Table(title="\nAvailable Models")
     table.add_column("Model ID", style="cyan")
 
-    for server in servers:
-        for model in server.models:
-            table.add_row(model)
+    for model_id in server.models:
+        table.add_row(model_id)
+
     console.print(table)
+
+
 @app.command(name="ls")
-def ls_alias(host: str = typer.Option("localhost", help="Host to scan")):
-    """List available models from detected servers (alias)."""
-    list_models(host=host)
+def ls_alias(
+    host: str = typer.Option("localhost", help="Host to scan"),
+    provider: str = typer.Option("lmstudio", help="Provider to list models from"),
+):
+    """List available models (alias for list)."""
+    list_models(host=host, provider=provider)
+
 
 @app.command()
-def add(model: str | None = typer.Argument(None, help="Model name to add"),
-        host: str = typer.Option("localhost", help="LM Studio host"),
-        port: int = typer.Option(1234, help="LM Studio port"),
-        project_dir: Path | None = typer.Option(None, help="Project directory"),
-        interactive: bool = typer.Option(False, "-i", "--interactive", help="Interactive mode")):
+def add(
+    model: str | None = typer.Argument(None, help="Model name to add"),
+    provider: str = typer.Option("lmstudio", help="Provider to use"),
+    host: str = typer.Option("localhost", help="Provider host"),
+    port: int | None = typer.Option(None, help="Provider port (default: provider-specific)"),
+    project_dir: Path | None = typer.Option(None, help="Project directory"),
+    interactive: bool = typer.Option(False, "-i", "--interactive", help="Interactive mode"),
+):
     """Add a local LLM model to opencode config."""
-    provider = LMStudioProvider(host=host, port=port)
+    p = get_provider(provider, host=host, port=port) if port else get_provider(provider, host=host)
 
-    if not provider.is_available():
-        console.print(f"[red]✗ LM Studio not running at {provider.base_url}[/]")
+    if not p.is_available():
+        console.print(f"[red]✗ {provider} not running at {p.base_url}[/]")
         raise typer.Exit(1)
 
-    available_models = provider.get_models()
+    available_models = p.get_models()
 
     if not available_models:
-        console.print("[yellow]No models loaded in LM Studio.[/]")
+        console.print(f"[yellow]No models loaded in {provider}.[/]")
         raise typer.Exit(1)
 
     config_path = find_config(project_dir)
@@ -128,20 +153,23 @@ def add(model: str | None = typer.Argument(None, help="Model name to add"),
                 console.print(f"  - {m.id}")
             raise typer.Exit(1)
 
-    if model_exists(config, provider.PROVIDER_NAME, selected_model):
+    if model_exists(config, p.PROVIDER_NAME, selected_model):
         console.print(f"[yellow]⚠ Model '{selected_model}' is already in config.[/]")
         raise typer.Exit(0)
 
-    config = add_provider(config, provider.PROVIDER_NAME, provider.get_provider_config())
-    config = add_model_to_provider(config, provider.PROVIDER_NAME, selected_model)
+    config = add_provider(config, p.PROVIDER_NAME, p.get_provider_config())
+    config = add_model_to_provider(config, p.PROVIDER_NAME, selected_model)
 
     write_config(config_path, config)
     console.print(f"\n[bold green]✓ Added {selected_model} to opencode config[/]")
 
+
 @app.command(name="remove")
-def remove(target: str | None = typer.Argument(None, help="Model or provider to remove"),
-           project_dir: Path | None = typer.Option(None, help="Project directory"),
-           interactive: bool = typer.Option(False, "-i", "--interactive", help="Interactive mode")):
+def remove(
+    target: str | None = typer.Argument(None, help="Model or provider to remove"),
+    project_dir: Path | None = typer.Option(None, help="Project directory"),
+    interactive: bool = typer.Option(False, "-i", "--interactive", help="Interactive mode"),
+):
     """Remove a model or provider from opencode config."""
     config_path = find_config(project_dir)
 
@@ -257,9 +285,10 @@ def status(project_dir: Path | None = typer.Option(None, help="Project directory
     else:
         console.print("\n  Providers: [yellow]none[/]")
 
+
 @app.command()
 def test():
-    """Run tests."""
+    """Run basic smoke tests."""
     from typer.testing import CliRunner
 
     runner = CliRunner()
@@ -294,6 +323,7 @@ def test():
     else:
         console.print(f"[bold red]{passed}/{total} tests passed[/]")
         raise typer.Exit(1)
+
 
 if __name__ == "__main__":
     app()
