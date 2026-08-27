@@ -19,7 +19,7 @@ from local_llm.providers import LMStudioProvider
 __version__ = "1.0.0"
 
 app = typer.Typer(
-    name="opencode-local-llm",
+    name="localise-opencode",
     help="Auto-detect and configure local LLMs for opencode.",
     no_args_is_help=True
 )
@@ -28,7 +28,7 @@ console = Console()
 @app.command()
 def version():
     """Show the version."""
-    console.print(f"opencode-local-llm v{__version__}")
+    console.print(f"localise-opencode v{__version__}")
 @app.command(name="v")
 def version_alias():
     """Show the version (alias)."""

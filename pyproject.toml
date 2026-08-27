@@ -3,8 +3,8 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
-name = "opencode-local-llm"
-version = "0.1.0"
+name = "localise-opencode"
+version = "1.0.0"
 description = "Auto-detect and configure local LLMs for opencode"
 readme = "README.md"
 license = "MIT"
@@ -36,11 +36,11 @@ dev = [
 ]
 
 [project.scripts]
-opencode-local-llm = "local_llm.cli:app"
+localise-opencode = "local_llm.cli:app"
 
 [project.urls]
-Repository = "https://github.com/praneel/opencode-local-llm"
-Issues = "https://github.com/praneel/opencode-local-llm/issues"
+Repository = "https://github.com/praneel/localise-opencode"
+Issues = "https://github.com/praneel/localise-opencode/issues"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/local_llm"]

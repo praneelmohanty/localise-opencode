@@ -1,18 +1,18 @@
-# opencode-local-llm
+# localise-opencode
 
 Auto-detect and configure local LLMs for [opencode](https://opencode.ai).
 
 ## Installation
 
 ```bash
-pip install opencode-local-llm
+pip install localise-opencode
 ```
 
 Or install from source:
 
 ```bash
-git clone https://github.com/praneel/opencode-local-llm.git
-cd opencode-local-llm
+git clone https://github.com/praneel/localise-opencode.git
+cd localise-opencode
 pip install -e .
 ```
 
@@ -26,39 +26,39 @@ pip install -e .
 ### Detect running servers
 
 ```bash
-opencode-local-llm detect
+localise-opencode detect
 ```
 
 ### List available models
 
 ```bash
-opencode-local-llm list
+localise-opencode list
 ```
 
 ### Add a model to opencode
 
 ```bash
 # Interactive mode - shows available models
-opencode-local-llm add
+localise-opencode add
 
 # Add specific model
-opencode-local-llm add llama-3.1-8b-instruct
+localise-opencode add llama-3.1-8b-instruct
 ```
 
 ### Check configuration
 
 ```bash
-opencode-local-llm status
+localise-opencode status
 ```
 
 ### Remove a model
 
 ```bash
 # Interactive mode
-opencode-local-llm remove -i
+localise-opencode remove -i
 
 # Remove specific model
-opencode-local-llm remove llama-3.1-8b-instruct
+localise-opencode remove llama-3.1-8b-instruct
 ```
 
 ## Configuration
@@ -92,7 +92,7 @@ pip install -e ".[dev]"
 ruff check src/
 
 # Run tests
-opencode-local-llm test
+localise-opencode test
 ```
 
 ## License
