@@ -16,7 +16,7 @@ def find_config(project_dir: Path | None = None):
         for config_file in OPENCODE_CONFIG_FILES:
             config_path = project_dir / config_file
             if config_path.exists():
-                return config_path
+                return config_path 
         for config_file in OPENCODE_CONFIG_FILES:
             config_path = project_dir / ".opencode" / config_file
             if config_path.exists():
@@ -86,12 +86,7 @@ def add_provider(config: dict[str, Any], provider_name: str, provider_config: di
         config["provider"][provider_name] = provider_config
     return config
 
-def add_model_to_provider(
-    config: dict[str, Any],
-    provider_name: str,
-    model_id: str,
-    model_config: dict[str, Any] | None = None,
-):
+def add_model_to_provider(config: dict[str, Any], provider_name: str, model_id: str, model_config: dict[str, Any] | None = None):
     if "provider" not in config:
         config["provider"] = {}
 

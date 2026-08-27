@@ -1,7 +1,6 @@
 from dataclasses import dataclass, field
 import httpx
 
-
 @dataclass
 class LMStudioServer:
     host: str
