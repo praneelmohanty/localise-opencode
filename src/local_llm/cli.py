@@ -35,7 +35,7 @@ def version_alias():
     version()
 
 @app.command()
-def detect(host: str = typer.Option("localhost", help="Host to scan"), 
+def detect(host: str = typer.Option("localhost", help="Host to scan"),
            timeout: float = typer.Option(2.0, help="Timeout in seconds")):
     """Detect running LM Studio servers."""
     console.print(f"[bold blue]Scanning for LM Studio on {host}...[/]")
@@ -45,7 +45,7 @@ def detect(host: str = typer.Option("localhost", help="Host to scan"),
         console.print("\n[yellow]No LM Studio servers found.[/]")
         console.print("[dim]Make sure LM Studio is running with a model loaded.[/]")
         raise typer.Exit(1)
-    
+
     for server in servers:
         console.print(f"\n[green]✓ Found LM Studio at {server.base_url}[/]")
         console.print(f"  Models: {len(server.models)} available")
@@ -219,7 +219,7 @@ def remove(target: str | None = typer.Argument(None, help="Model or provider to 
             return
 
     console.print(f"[yellow]Model or provider '{target}' not found.[/]")
-    console.print("\nUse [bold]opencode-local-llm remove -i[/] for interactive mode.")
+    console.print("\nUse [bold]localise-opencode remove -i[/] for interactive mode.")
     raise typer.Exit(1)
 
 
@@ -230,7 +230,7 @@ def status(project_dir: Path | None = typer.Option(None, help="Project directory
 
     if not config_path:
         console.print("[yellow]No opencode.json found.[/]")
-        console.print("\nRun [bold]opencode-local-llm add[/] to configure a model.")
+        console.print("\nRun [bold]localise-opencode add[/] to configure a model.")
         raise typer.Exit(1)
 
     config = read_config(config_path)
