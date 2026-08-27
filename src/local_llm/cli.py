@@ -27,14 +27,17 @@ console = Console()
 
 @app.command()
 def version():
+    """Show the version."""
     console.print(f"opencode-local-llm v{__version__}")
 @app.command(name="v")
 def version_alias():
+    """Show the version (alias)."""
     version()
 
 @app.command()
 def detect(host: str = typer.Option("localhost", help="Host to scan"), 
            timeout: float = typer.Option(2.0, help="Timeout in seconds")):
+    """Detect running LM Studio servers."""
     console.print(f"[bold blue]Scanning for LM Studio on {host}...[/]")
     servers = scan_ports(host=host, timeout=timeout)
 
@@ -49,6 +52,7 @@ def detect(host: str = typer.Option("localhost", help="Host to scan"),
 
 @app.command(name="list")
 def list_models(host: str = typer.Option("localhost", help="Host to scan")):
+    """List available models from detected servers."""
     console.print(f"[bold blue]Scanning for models on {host}...[/]")
     servers = scan_ports(host=host)
 
@@ -65,6 +69,7 @@ def list_models(host: str = typer.Option("localhost", help="Host to scan")):
     console.print(table)
 @app.command(name="ls")
 def ls_alias(host: str = typer.Option("localhost", help="Host to scan")):
+    """List available models from detected servers (alias)."""
     list_models(host=host)
 
 @app.command()
@@ -73,6 +78,7 @@ def add(model: str | None = typer.Argument(None, help="Model name to add"),
         port: int = typer.Option(1234, help="LM Studio port"),
         project_dir: Path | None = typer.Option(None, help="Project directory"),
         interactive: bool = typer.Option(False, "-i", "--interactive", help="Interactive mode")):
+    """Add a local LLM model to opencode config."""
     provider = LMStudioProvider(host=host, port=port)
 
     if not provider.is_available():
@@ -136,6 +142,7 @@ def add(model: str | None = typer.Argument(None, help="Model name to add"),
 def remove(target: str | None = typer.Argument(None, help="Model or provider to remove"),
            project_dir: Path | None = typer.Option(None, help="Project directory"),
            interactive: bool = typer.Option(False, "-i", "--interactive", help="Interactive mode")):
+    """Remove a model or provider from opencode config."""
     config_path = find_config(project_dir)
 
     if not config_path:
@@ -218,6 +225,7 @@ def remove(target: str | None = typer.Argument(None, help="Model or provider to 
 
 @app.command()
 def status(project_dir: Path | None = typer.Option(None, help="Project directory")):
+    """Show current opencode configuration status."""
     config_path = find_config(project_dir)
 
     if not config_path:
@@ -251,6 +259,7 @@ def status(project_dir: Path | None = typer.Option(None, help="Project directory
 
 @app.command()
 def test():
+    """Run tests."""
     from typer.testing import CliRunner
 
     runner = CliRunner()
