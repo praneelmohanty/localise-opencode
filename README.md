@@ -2,6 +2,8 @@
 
 Auto-detect and configure local LLMs for [opencode](https://opencode.ai).
 
+**Version:** 1.0.0
+
 ## Installation
 
 ```bash
