@@ -86,12 +86,7 @@ def add_provider(config: dict[str, Any], provider_name: str, provider_config: di
         config["provider"][provider_name] = provider_config
     return config
 
-def add_model_to_provider(
-    config: dict[str, Any],
-    provider_name: str,
-    model_id: str,
-    model_config: dict[str, Any] | None = None,
-):
+def add_model_to_provider(config: dict[str, Any], provider_name: str, model_id: str, model_config: dict[str, Any] | None = None):
     if "provider" not in config:
         config["provider"] = {}
 
