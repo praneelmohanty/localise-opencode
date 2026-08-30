@@ -61,6 +61,9 @@ localise-opencode remove -i
 
 # Remove specific model
 localise-opencode remove llama-3.1-8b-instruct
+
+# Remove specific provider
+localise-opencode remove lmstudio
 ```
 
 ## Configuration
