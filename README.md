@@ -45,6 +45,9 @@ localise-opencode add
 
 # Add specific model
 localise-opencode add llama-3.1-8b-instruct
+
+# Add all models from a provider
+localise-opencode add all
 ```
 
 ### Check configuration
@@ -62,7 +65,7 @@ localise-opencode remove -i
 # Remove specific model
 localise-opencode remove llama-3.1-8b-instruct
 
-# Remove specific provider
+# Remove specific provider/all models
 localise-opencode remove lmstudio
 ```
 

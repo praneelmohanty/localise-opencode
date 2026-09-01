@@ -12,7 +12,7 @@ class ServerInfo:
     models: list[str]
 
     @property
-    def base_url(self) -> str:
+    def base_url(self):
         return f"http://{self.host}:{self.port}/v1"
 
 @dataclass

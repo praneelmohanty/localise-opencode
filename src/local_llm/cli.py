@@ -101,6 +101,25 @@ def add(model: str | None = typer.Argument(None, help="Model name to add"),
         console.print(f"[dim]Creating config: {config_path}[/]")
         config = {"$schema": "https://opencode.ai/config.json"}
 
+    if model == "all":
+        added = 0
+        skipped = 0
+        for m in available_models:
+            if not model_exists(config, provider.PROVIDER_NAME, m.id):
+                config = add_provider(
+                    config, provider.PROVIDER_NAME, provider.get_provider_config()
+                )
+                config = add_model_to_provider(config, provider.PROVIDER_NAME, m.id)
+                added += 1
+            else:
+                skipped += 1
+
+        write_config(config_path, config)
+        console.print(f"\n[bold green]✓ Added {added} models to opencode config[/]")
+        if skipped:
+            console.print(f"[yellow]⚠ Skipped {skipped} already configured models[/]")
+        raise typer.Exit(0)
+
     if interactive or model is None:
         console.print("\n[bold green]📦 Available models:[/]\n")
 

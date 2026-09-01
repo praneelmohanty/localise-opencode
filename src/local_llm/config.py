@@ -100,6 +100,12 @@ def add_model_to_provider(config: dict[str, Any], provider_name: str, model_id: 
         model_config = {}
 
     config["provider"][provider_name]["models"][model_id] = model_config
+
+    whitelist = config["provider"][provider_name].get("whitelist", [])
+    if model_id not in whitelist:
+        whitelist.append(model_id)
+    config["provider"][provider_name]["whitelist"] = whitelist
+
     return config
 
 def model_exists(config: dict[str, Any], provider_name: str, model_id: str):
@@ -128,6 +134,11 @@ def remove_model_from_provider(config: dict[str, Any], provider_name: str, model
 
     if model_id in models:
         del models[model_id]
+
+    whitelist = config["provider"][provider_name].get("whitelist", [])
+    if model_id in whitelist:
+        whitelist.remove(model_id)
+    config["provider"][provider_name]["whitelist"] = whitelist
 
     if not models:
         if provider_name in providers:
